@@ -168,7 +168,7 @@ function Publish-ToGitHub {
             git commit -m "auto: registro $ts + evidencia" -q
             git push origin main 2>&1 | Out-Null
             if ($LASTEXITCODE -eq 0) {
-                Write-Host "  [auto-publicar] sitio actualizado: https://misaelpintado14-gif.github.io/evidencia-red/"
+                Write-Host "  [auto-publicar] sitio actualizado: https://misaelpintado7-hub.github.io/evidencia-red/"
             } else {
                 Write-Host "  [auto-publicar] el push fallo esta vez (la evidencia sigue local, se subira en la proxima)."
             }
