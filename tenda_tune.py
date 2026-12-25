@@ -270,8 +270,8 @@ def cmd_autotune():
         changes.append(f"modo: {mode} -> bgn")
 
     bw = adv.get("wifiBandwidth")
-    if bw not in ("20", "auto") or bw == "40":
-        changes.append(f"ancho de banda: {bw} -> auto (20/40)")
+    if bw not in ("40",):
+        changes.append(f"ancho de banda: {bw} -> 40")
 
     if not changes:
         print("autotune: estado del router ya es óptimo; nada que hacer.")
@@ -284,14 +284,14 @@ def cmd_autotune():
     target_channel = channel if channel in ("auto", "1", "6", "11") else "auto"
     for c in changes:
         print("  cambio:", c)
-    resp = _set_wifi_channel(target_channel, "auto")
+    resp = _set_wifi_channel(target_channel, "40")
     print("respuesta del router:", resp)
 
     # Verificación real: esperar a que el router aplique y re-leer el estado.
     time.sleep(4)
     v = _wifi_cfg().get("wifiAdvCfg", {})
     vivo = (str(v.get("wifiAntijamEn")).lower() == "true"
-            and v.get("wifiBandwidth") in ("auto", "20"))
+            and v.get("wifiBandwidth") in ("40", "auto", "20"))
     if vivo:
         print(f"autotune: verificado en el router -> canal={v.get('wifiChannel')} "
               f"actual={v.get('wifiChannelCurrent')} ancho={v.get('wifiBandwidth')} "
