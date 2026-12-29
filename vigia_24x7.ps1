@@ -32,6 +32,14 @@ $vigLog    = Join-Path $logDir "vigia_24x7.log"
 $routerIp  = "192.168.0.1"
 $ispGw     = "192.168.5.32"
 
+# Evita que la PC vuelva a dormirse mientras esta pasada corre (el despertar
+# programado la levanta; esto sostiene la sesion hasta que el trabajo acabe).
+Add-Type -Namespace Win32 -Name Power -MemberDefinition @'
+[DllImport("kernel32.dll")] public static extern uint SetThreadExecutionState(uint esFlags);
+'@
+$null = [Win32.Power]::SetThreadExecutionState(0x80000003) # SYSTEM|AWAY|CONTINUOUS
+try {
+
 function Write-Log($msg) {
     $line = ("[" + (Get-Date -Format "yyyy-MM-dd HH:mm:ss") + "] " + $msg)
     Add-Content $vigLog $line -Encoding utf8
@@ -151,3 +159,5 @@ if ($up -and $ispOk) {
 }
 
 Write-Log "fin de pasada: red local=$(if($up){'pie'}else{'caida'}), ISP=$(if($ispOk){'pie'}else{'caido'}), PnE=apagado."
+$null = [Win32.Power]::SetThreadExecutionState(0x80000000) # CONTINUOUS: libera el bloqueo
+} catch { Write-Log "fallo inesperado: $($_.Exception.Message)" }

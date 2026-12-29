@@ -286,6 +286,13 @@ function Publish-NetlifyBackup {
     }
 }
 
+# Evita que la PC se vuelva a dormir mientras mide y publica (el despertar
+# programado la levanta; esto sostiene la sesion hasta el final del ciclo).
+Add-Type -Namespace Win32 -Name Power -MemberDefinition @'
+[DllImport("kernel32.dll")] public static extern uint SetThreadExecutionState(uint esFlags);
+'@
+$null = [Win32.Power]::SetThreadExecutionState(0x80000003) # SYSTEM|AWAY|CONTINUOUS
+
 $routerMs = Average-Latency "192.168.0.1"   # tu red local: debe ser ~0-1 ms
 $ispMs    = Average-Latency "192.168.5.32"   # el gateway del ISP (la "pierna de afuera")
 $down     = Measure-DownloadMbps 50000000     # 50 MB de bajada
@@ -336,3 +343,5 @@ Write-Host "  Cada linea del CSV es una prueba con su fecha y hora. Cuantas"
 Write-Host "  mas acumules (especialmente a horas pico), mas fuerte es el"
 Write-Host "  reclamo: si la bajada cae mientras tu red local sigue en ~0 ms,"
 Write-Host "  eso es la prueba de que lo baja el proveedor, no tu router."
+
+$null = [Win32.Power]::SetThreadExecutionState(0x80000000) # libera el bloqueo anti-sueno
