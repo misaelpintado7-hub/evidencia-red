@@ -6,6 +6,7 @@ _inspector_log.txt
 _temp_check.txt
 _tenda_status.json
 cuidado_red.log
+vigia_24x7.log
 _win_tune_result.txt
 *.pyc
 _probe_*.py
