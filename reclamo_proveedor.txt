@@ -1,0 +1,100 @@
+RECLAMO FORMAL POR INCUMPLIMIENTO DE SERVICIO DE INTERNET
+================================
+
+A la atención de: [Nombre del proveedor / Departamento de Reclamos]
+Fecha: 28/12/2026
+Cliente / N.º de cuenta: [TU NOMBRE Y NÚMERO DE CUENTA O CONTRATO]
+Dirección del servicio: [TU DIRECCIÓN]
+Plan contratado: [25 Mbps simétrico/asimétrico]
+
+MOTIVO
+------
+Reclamo formal por velocidad de internet inferior, de forma
+reiterada y sostenida, a la contratada. Exijo que se corrija
+el servicio o que se haga el ajuste contractual/compensación
+correspondiente.
+
+HECHOS
+------
+He realizado 25 mediciones de velocidad entre el 23 y el 28 de
+diciembre de 2026, en distintos días y franjas horarias, para
+excluir que sea un caso aislado. Los resultados son los
+siguientes (velocidad de BAJADA, plan contratado de 25 Mbps):
+
+  - Velocidad mínima alcanzada: 5.62 Mbps
+  - Velocidad media de las 25 mediciones: 15.99 Mbps
+    (solo el 64% del plan contratado)
+  - 6 de cada 25 mediciones por debajo del 50% del plan
+  - Última medición: 10.83 Mbps
+
+En la mayoría de las mediciones no se alcanza ni siquiera la
+mitad de la velocidad contratada.
+
+DESCARTO CAUSA LOCAL (la prueba de que no es mi red)
+----------------------------------------------------
+Para que quede demostrado que el problema NO está en mi red ni
+en mi equipo, documento lo siguiente, verificado cada vez:
+
+  - Mi red local (router → mi PC) responde en 0 ms de latencia:
+    funciona perfectamente y no es el cuello de botella.
+  - Mi router está optimizado al máximo que su firmware permite:
+    canal de 2.4 GHz con el menor nivel de interferencia, ancho
+    de banda de 40 MHz, modo 802.11n, y anti-interferencia
+    activado.
+  - He verificado que no hay en mi router ningún límite de
+    velocidad (QoS), control parental ni restricción que esté
+    frenando la conexión.
+
+Por tanto, si mi red local está perfecta y la velocidad cae,
+el cuello de botella está del lado del proveedor (su red, su
+infraestructura o la congestión de la zona), y no en mi casa.
+
+SOLICITO
+--------
+  1. Que se investigue y corrija de forma inmediata la velocidad
+     entregada en mi dirección para que cumpla el plan de 25 Mbps.
+  2. Que se mantenga la estabilidad del servicio, sin las
+     caídas reiteradas que he documentado.
+  3. Que se me informe de las causas técnicas y de un plazo
+     concreto para la solución.
+  4. Que, mientras no se cumpla el servicio contratado, se aplique
+     la compensación correspondiente (abono en la factura o
+     prórroga del servicio) según lo que marque la normativa.
+
+ADJUNTO
+--------
+Adjunto el registro completo de las 25 mediciones con fecha,
+hora y valores de bajada/subida, y una página pública de
+evidencia: https://misaelpintado7-hub.github.io/evidencia-red/
+
+REGISTRO DE EVIDENCIA (fecha_hora / bajada Mbps / subida Mbps)
+--------------------------------------------------------------
+2026-12-23 18:48  |  10.96  |  8.54
+2026-12-23 18:50  |  24.77  |  6.90
+2026-12-23 19:22  |  15.85  |  8.11
+2026-12-23 19:29  |  28.87  |  7.64
+2026-12-23 19:55  |  10.26  |  7.71
+2026-12-23 19:57  |  18.38  |  6.02
+2026-12-23 20:19  |  12.57  |  8.33
+2026-12-23 20:27  |  13.43  |  6.24
+2026-12-23 20:27  |  14.56  |  4.91
+2026-12-23 20:29  |  14.19  |  5.44
+2026-12-23 20:42  |  21.39  |  6.59
+2026-12-23 20:49  |  13.28  |  4.78
+2026-12-23 20:55  |  21.01  |  6.18
+2026-12-23 20:59  |  17.69  |  5.43
+2026-12-24 09:58  |  19.39  |  6.78
+2026-12-24 10:04  |  22.67  |  5.27
+2026-12-25 12:09  |  20.86  |  8.35
+2026-12-25 12:11  |  16.70  |  6.35
+2026-12-25 12:16  |   8.02  |  4.36
+2026-12-25 12:20  |  19.77  |  7.46
+2026-12-25 12:24  |  14.69  |  4.30
+2026-12-28 20:37  |   8.01  |  5.21
+2026-12-28 20:42  |  15.94  |  5.47
+2026-12-28 21:17  |   5.62  |  6.61
+2026-12-28 21:56  |  10.83  |  8.18
+
+Respetuosamente,
+[TU NOMBRE]
+[TU TELÉFONO / CORREO]
