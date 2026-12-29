@@ -291,7 +291,22 @@ function Publish-NetlifyBackup {
 Add-Type -Namespace Win32 -Name Power -MemberDefinition @'
 [DllImport("kernel32.dll")] public static extern uint SetThreadExecutionState(uint esFlags);
 '@
-$null = [Win32.Power]::SetThreadExecutionState(0x80000003) # SYSTEM|AWAY|CONTINUOUS
+$null = [Win32.Power]::SetThreadExecutionState([uint32]"0x80000001") # CONTINUOUS|SYSTEM
+
+# GUARDIA ANTI-CORTE: medir baja 50 MB y sube 5 MB, que es exactamente como se
+# congela una partida de Roblox. Si hay un juego abierto, este ciclo se salta
+# la medicion (queda un hueco en el CSV, no un juego roto) y se recupera en el
+# proximo ciclo o al iniciar sesion.
+$playingNames = 'RobloxPlayerBeta','RobloxPlayerLauncher','FortniteClient-Win64-Shipping',
+                'cs2','csgo','GTA5','RocketLeague','minecraft-windows'
+$playing = @($playingNames | Where-Object { Get-Process -Name $_ -ErrorAction SilentlyContinue })
+if ($playing.Count -gt 0) {
+    $tsSkip = Get-Date -Format "yyyy-MM-dd HH:mm:ss"
+    Add-Content (Join-Path $logDir "vigia_24x7.log") "[$tsSkip] medicion 4h OMITIDA: partida en curso ($($playing -join ', ')). Se reintenta el proximo ciclo." -Encoding utf8
+    Write-Host "  [omiso] hay juego abierto ($($playing -join ', ')): no se mide para no cortar la partida."
+    $null = [Win32.Power]::SetThreadExecutionState([uint32]"0x80000000")
+    exit 0
+}
 
 $routerMs = Average-Latency "192.168.0.1"   # tu red local: debe ser ~0-1 ms
 $ispMs    = Average-Latency "192.168.5.32"   # el gateway del ISP (la "pierna de afuera")
@@ -344,4 +359,4 @@ Write-Host "  mas acumules (especialmente a horas pico), mas fuerte es el"
 Write-Host "  reclamo: si la bajada cae mientras tu red local sigue en ~0 ms,"
 Write-Host "  eso es la prueba de que lo baja el proveedor, no tu router."
 
-$null = [Win32.Power]::SetThreadExecutionState(0x80000000) # libera el bloqueo anti-sueno
+$null = [Win32.Power]::SetThreadExecutionState([uint32]"0x80000000") # libera el bloqueo anti-sueno

@@ -37,7 +37,7 @@ $ispGw     = "192.168.5.32"
 Add-Type -Namespace Win32 -Name Power -MemberDefinition @'
 [DllImport("kernel32.dll")] public static extern uint SetThreadExecutionState(uint esFlags);
 '@
-$null = [Win32.Power]::SetThreadExecutionState(0x80000003) # SYSTEM|AWAY|CONTINUOUS
+$null = [Win32.Power]::SetThreadExecutionState([uint32]"0x80000001") # CONTINUOUS|SYSTEM: velador despierto, pantalla si puede dormir
 try {
 
 function Write-Log($msg) {
@@ -100,6 +100,30 @@ function Run-RouterTune {
     } finally { $ErrorActionPreference = $prevEap }
 }
 
+# El ISP bloquea el ping (ICMP), asi que "ver la calle" con ping es fragil y
+# puede dar falsa alarma (y provocar reparaciones que cortan el juego). Este
+# probe abre un TCP real a 443 (Cloudflare), que es como de verdad se usa la red.
+function Test-InternetTcp {
+    foreach ($ep in @("1.1.1.1","162.159.61.1")) {
+        $c = New-Object Net.Sockets.TcpClient
+        try {
+            if ($c.ConnectAsync($ep,443).Wait(2500) -and $c.Connected) { return 0 }
+        } catch {} finally { $c.Close() }
+    }
+    return -1
+}
+
+# Procesos que SOLO existen durante una partida (no quedan en segundo plano).
+# Si alguno esta vivo, hay alguien jugando: el vigia NO debe reparar nada.
+function Test-GameActive {
+    $playing = 'RobloxPlayerBeta','RobloxPlayerLauncher','FortniteClient-Win64-Shipping',
+               'cs2','csgo','GTA5','RocketLeague','minecraft-windows'
+    foreach ($p in $playing) {
+        if (Get-Process -Name $p -ErrorAction SilentlyContinue) { return $true }
+    }
+    return $false
+}
+
 # ============================================================================
 # AHORRO DE ENERGIA DEL ADAPTADOR: que "por mas que lo apagues" siga al 100%.
 # Windows guarda "permitir apagar este dispositivo" en una clave de HKLM por
@@ -129,11 +153,18 @@ function Enforce-PowerManagementOff {
 # ============================================================================
 $now   = Get-Date -Format "yyyy-MM-dd HH:mm:ss"
 $up    = (Test-Link $routerIp) -eq 0
-$ispOk = if ($up) { (Test-Link $ispGw) -eq 0 } else { $false }
+$ispOk = if ($up) { (Test-InternetTcp) -eq 0 } else { $false }
+$game  = Test-GameActive
 
-Write-Log "pasada: router=$(if($up){'OK'}else{'CAIDO'}) | ISP=$(if($ispOk){'OK'}else{'CAIDO'})"
+Write-Log "pasada: router=$(if($up){'OK'}else{'CAIDO'}) | internet=$(if($ispOk){'OK'}else{'CAIDO'})$(if($game){' | PARTIDA ACTIVA: vigia en pausa, no repara'})"
 
-if ($up -and $ispOk) {
+if ($game -and $up) {
+    # Hay alguien jugando: no se refresca DNS, no se renueva IP, no se toca el
+    # router. La red queda EXACTAMENTE como esta (un renew o un cambio de canal
+    # a mitad de partida es lo que congela el "Uniendose a un servidor").
+    Write-Log "partida en curso: no se toca nada para no cortar el juego."
+    Enforce-PowerManagementOff
+} elseif ($up -and $ispOk) {
     # Via feliz: solo se refuerza que el ahorro siga apagado. No se toca la red.
     Enforce-PowerManagementOff
 } elseif ($up -and -not $ispOk) {
@@ -141,9 +172,9 @@ if ($up -and $ispOk) {
     Refresh-Dns
     Enforce-PowerManagementOff
     Start-Sleep 3
-    $ispOk2 = (Test-Link $ispGw) -eq 0
-    if ($ispOk2) { Write-Log "ISP volvio a responder tras el DNS." }
-    else          { Write-Log "ISP sigue sin responder: la pierna del proveedor esta a medias (eso es lo que se prueba en la evidencia)." }
+    $ispOk2 = (Test-InternetTcp) -eq 0
+    if ($ispOk2) { Write-Log "internet volvio tras el DNS." }
+    else          { Write-Log "internet sigue sin salir: la pierna del proveedor esta a medias (eso es lo que se prueba en la evidencia)." }
 } else {
     # Router caido: la pierna local se fue. DNS + lease + afinar el Tenda.
     Refresh-Dns
@@ -158,6 +189,6 @@ if ($up -and $ispOk) {
     Enforce-PowerManagementOff
 }
 
-Write-Log "fin de pasada: red local=$(if($up){'pie'}else{'caida'}), ISP=$(if($ispOk){'pie'}else{'caido'}), PnE=apagado."
-$null = [Win32.Power]::SetThreadExecutionState(0x80000000) # CONTINUOUS: libera el bloqueo
+Write-Log "fin de pasada: red local=$(if($up){'pie'}else{'caida'}), internet=$(if($ispOk){'pie'}else{'caido'}), PnE=apagado, partida=$(if($game){'protegida'}else{'ninguna'})."
+$null = [Win32.Power]::SetThreadExecutionState([uint32]"0x80000000") # CONTINUOUS: libera el bloqueo
 } catch { Write-Log "fallo inesperado: $($_.Exception.Message)" }
