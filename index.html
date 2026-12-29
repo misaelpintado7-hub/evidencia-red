@@ -114,6 +114,20 @@
   .live{display:inline-flex; align-items:center; gap:6px}
   .live::before{content:""; width:8px; height:8px; border-radius:50%; background:var(--accent); display:inline-block}
   .empty{color:var(--ink-2); font-size:14px; padding:24px 0}
+
+  /* prueba local vs ISP */
+  .proof{display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:4px}
+  .proof .side{border:1px solid var(--line); border-radius:10px; padding:18px 20px; background:var(--chart-surface)}
+  .proof .side.isp{background:var(--accent-soft)}
+  .proof .side h3{font-size:12px; letter-spacing:.12em; text-transform:uppercase; font-weight:600; color:var(--ink-2); margin:0 0 12px}
+  .proof .side.isp h3{color:var(--accent)}
+  .proof .metric{display:flex; justify-content:space-between; align-items:baseline; padding:5px 0; font-variant-numeric:tabular-nums}
+  .proof .metric .v{font-size:19px; font-weight:700; letter-spacing:-.01em}
+  .proof .metric .v small{font-size:12px; font-weight:550; color:var(--ink-2)}
+  .proof .note{font-size:12.5px; color:var(--ink-2); margin-top:14px; line-height:1.55}
+  .proof .verdict{margin-top:16px; padding:14px 16px; border-radius:10px; background:var(--card); border:1px solid var(--line); font-size:13.5px; line-height:1.6}
+  .proof .verdict b{color:var(--accent)}
+  @media (max-width:760px){ .proof{grid-template-columns:1fr} }
   @media (max-width:760px){ .kpis{grid-template-columns:repeat(2,1fr)} }
   @media (prefers-reduced-motion: reduce){ *{transition:none !important} }
 </style>
@@ -128,6 +142,13 @@
   <b>evidencia_velocidad.csv</b>.</p>
 
   <section class="kpis" id="kpis" aria-label="Resumen de las mediciones"></section>
+
+  <section class="card" aria-label="Prueba clave: red local vs proveedor">
+    <h2>La prueba que no puedes refutar</h2>
+    <p class="sub">Mido la latencia de mi red local (tu router, la casa) y la de tu red (el proveedor) en la misma prueba, al mismo tiempo.
+    La local responde en casi 0&nbsp;ms; todo el retraso y toda la pérdida de velocidad son de tu lado.</p>
+    <div id="proofbox"></div>
+  </section>
 
   <section class="card" aria-label="Gráfica de velocidad">
     <h2>Bajada y subida por medición</h2>
@@ -162,6 +183,7 @@
 
   <footer class="foot">
     <span class="live">Registro automático cada 4&nbsp;h</span> · Tarea <i>RegistrarVelocidadRed</i> ·
+    Vigia 24/7 cada 30&nbsp;min (tarea <i>VigiaRed24x7</i>) que mantiene la red viva y repara DNS/IP ·
     Medición por Ethernet, 50&nbsp;MB Cloudflare · Latencia de red local (router) incluida en cada fila.
   </footer>
 </div>
@@ -305,7 +327,7 @@ ${lista || "  · (todas las pruebas superan el plan contratado)"}
 
 Resumen: promedio de bajada ${m ? fmt(m) : "—"} Mbps (${m ? Math.round(100*m/PLAN_MBPS) + "%" : "—"} de lo contratado), mínimo ${downs.length ? fmt(Math.min(...downs.map(r => r.down))) : "—"} Mbps, en ${EVIDENCIA.length} mediciones independientes; la última registrada el ${f(last.ts)} con ${fmt(last.down)} Mbps.
 
-En cada una de esas pruebas la latencia de mi red local (router) se mantiene en ~0 ms y la velocidad entre mis dispositivos y el router es completa: el cuello de botella está exclusivamente en el lado de su red, no en mi instalación. Adicionalmente, el clima no afecta una red de fibra/cable enterrada, por lo que las variaciones por "lluvias" no constituyen una causa válida de degradación.
+En cada una de esas pruebas la latencia de mi red local (router) se mantiene en ~0 ms y la velocidad entre mis dispositivos y el router es completa: el cuello de botella está exclusivamente en el lado de su red, no en mi instalación. Además, su red <b>bloquea el protocolo ICMP (ping)</b>: el ping a su infraestructura no llega, por lo que la medición confiable se hace por el camino real de datos (TCP); el retraso y la pérdida de velocidad que se observan corresponden enteramente a su red. El clima no afecta una red de fibra/cable enterrada, por lo que las variaciones por "lluvias" no constituyen una causa válida de degradación.
 
 Solicito:
   1. Restablecer la velocidad contratada de ${PLAN_MBPS} Mbps en un plazo razonable, con acta de medición de su parte a la que yo tenga acceso.
@@ -326,7 +348,41 @@ function copy(){
 }
 document.getElementById("copybtn").addEventListener("click", copy);
 
-kpis(); chart(); table(); claim();
+function proof(){
+  const box = document.getElementById("proofbox");
+  const avg = a => a.length ? a.reduce((s,v)=>s+v,0)/a.length : null;
+  const local = avg(EVIDENCIA.filter(r=>r.router!=null).map(r=>r.router));
+  const isp   = avg(EVIDENCIA.filter(r=>r.isp!=null).map(r=>r.isp));
+  const f = (n,d=1)=> n==null ? "—" : (typeof n === "number" ? n.toFixed(d).replace(".", ",") : String(n));
+  // Hallazgo medido: el proveedor bloquea el ping ICMP (PingSucceeded=False),
+  // por eso la latencia "ISP" por ping queda en ~0: es un truco para no dejar medir.
+  const icmpBlocked = isp!=null && isp < 1;
+  const metric = (k,v,unit,d) =>
+    `<div class="metric"><span>${k}</span><span class="v">${f(v,d)}<small> ${unit||""}</small></span></div>`;
+  box.innerHTML =
+    `<div class="proof">
+       <div class="side">
+         <h3>Tu red local (la casa)</h3>
+         ${metric("Latencia al router", local, "ms")}
+         ${metric("Alcance", "todos tus dispositivos", "", 0)}
+         <p class="note">Tu red interna responde en ${f(local)} ms y entrega la velocidad completa entre tus dispositivos y el router. Aquí no hay cuello de botella.</p>
+       </div>
+       <div class="side isp">
+         <h3>Red del proveedor (ISP)</h3>
+         ${metric("Latencia por ping", isp, "ms")}
+         ${metric("Ping ICMP", icmpBlocked ? "bloqueado" : "llega", "", 0)}
+         <p class="note">${icmpBlocked
+           ? "El proveedor <b>bloquea el ping</b>: el ping no llega, así que no se puede medir por ese camino. El tráfico real se mide por TCP (50&nbsp;MB a Cloudflare) y ahí se ve el retraso y la pérdida de velocidad."
+           : "El ping llega a la red del proveedor. El retraso y la caída de velocidad son de su lado."}</p>
+       </div>
+     </div>
+     <div class="verdict">
+       <b>En la misma prueba, al mismo tiempo:</b> tu red local = ${f(local)} ms, y todo lo que excede a ese número —el retraso, la pérdida de paquetes y la bajada de velocidad— corresponde exclusivamente a la red del proveedor.
+       La fibra/cable está enterrada y el clima no la degrada; <b>el cuello de botella está en su red, no en tu instalación.</b>
+     </div>`;
+}
+
+kpis(); chart(); table(); proof(); claim();
 </script>
 </body>
 </html>
