@@ -1,0 +1,21 @@
+﻿[2026-12-29 19:17:55] sin privilegios: pidiendo UAC una sola vez.
+[2026-12-29 19:17:56] elevado OK.
+[2026-12-29 19:17:56] perfil de Ethernet antes: Public
+[2026-12-29 19:17:59] perfil ahora: Private
+[2026-12-29 19:18:02] regla creada: Roblox UDP-in  (version-52ce6b53b208434f) -> C:\Users\Misael P\AppData\Local\Roblox\Versions\version-52ce6b53b208434f\RobloxPlayerBeta.exe
+[2026-12-29 19:18:03] regla creada: Roblox UDP-out (version-52ce6b53b208434f) -> C:\Users\Misael P\AppData\Local\Roblox\Versions\version-52ce6b53b208434f\RobloxPlayerBeta.exe
+[2026-12-29 19:18:03] regla creada: Roblox UDP-in  (version-dad5a61e875c45b3) -> C:\Users\Misael P\AppData\Local\Roblox\Versions\version-dad5a61e875c45b3\RobloxPlayerBeta.exe
+[2026-12-29 19:18:04] regla creada: Roblox UDP-out (version-dad5a61e875c45b3) -> C:\Users\Misael P\AppData\Local\Roblox\Versions\version-dad5a61e875c45b3\RobloxPlayerBeta.exe
+[2026-12-29 19:18:05] regla creada: Roblox UDP-in  (version-dd5930ab197f4590) -> C:\Users\Misael P\AppData\Local\Roblox\Versions\version-dd5930ab197f4590\RobloxPlayerBeta.exe
+[2026-12-29 19:18:05] regla creada: Roblox UDP-out (version-dd5930ab197f4590) -> C:\Users\Misael P\AppData\Local\Roblox\Versions\version-dd5930ab197f4590\RobloxPlayerBeta.exe
+[2026-12-29 19:18:06] no existe RobloxPlayerLauncher.exe, se salta.
+[2026-12-29 19:18:08] no existe RobloxStudioBrowser.exe, se salta.
+[2026-12-29 19:18:08] DNS de Ethernet antes: 1.0.0.1, 172.16.1.1
+[2026-12-29 19:18:08] DNS aplicado: 172.16.1.1 / 192.168.0.1
+[2026-12-29 19:18:11] edge Frankfurt (el malo)   : 205 ms
+[2026-12-29 19:18:13] DNS 172.16.1.1 : sin respuesta
+[2026-12-29 19:18:14] DNS 192.168.0.1 -> 128.116.102.3 121 ms
+[2026-12-29 19:18:15] DNS 1.0.0.1 -> 128.116.5.3 206 ms
+[2026-12-29 19:18:15] cerrando cliente colgado: RobloxCrashHandler, RobloxPlayerBeta
+[2026-12-29 19:18:17] re-abriendo la partida (place 101770480176177).
+[2026-12-29 19:18:17] terminado. Si sigue sin entrar, vuelve a correr este archivo y mira arriba que edge dio el DNS.
